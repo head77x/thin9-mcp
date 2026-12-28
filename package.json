@@ -1,0 +1,25 @@
+{
+  "name": "thin9-mcp",
+  "version": "1.0.0",
+  "description": "THIN9 free 1-line auto-HTTPS runner and public MCP guide: https://{label}.thin9.com with automatic Let's Encrypt DNS-01 and renewal",
+  "type": "module",
+  "bin": {
+    "thin9": "./bin/thin9-up.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md",
+    "SKILL.md",
+    "AGENTS-snippet.md",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "homepage": "https://thin9.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/head77x/thin9-mcp.git"
+  }
+}

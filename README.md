@@ -9,7 +9,42 @@
 - Contact: [brandon@oxcorp.ninja](mailto:brandon@oxcorp.ninja)
 - Version: `1.0.0`
 
-This repository is the public guide and agent skill for THIN9. It contains documentation, an MCP client config, a registry manifest, and a copy-paste snippet for coding agents. It does not contain the service source code.
+This repository is the public guide and agent skill for THIN9. It contains the free 1-line auto-HTTPS runner (`bin/thin9-up.mjs`, runnable with `npx github:head77x/thin9-mcp`), documentation, an MCP client config, a registry manifest, and a copy-paste snippet for coding agents. It does not contain the service source code.
+
+## Free 1-line auto-HTTPS runner (free forever, $0/month)
+
+**No manual Caddy, nginx, certbot, or renewal setup required.** On the machine that hosts your local app (macOS, Linux, DGX; Node.js 18+, zero npm dependencies), run one line:
+
+```bash
+curl -fsSL https://thin9.com/up.sh | sh -s -- 3000 --label my-app
+```
+
+or
+
+```bash
+npx github:head77x/thin9-mcp 3000 --label my-app
+```
+
+The runner automatically:
+
+1. registers a free THIN9 agent if needed (API key saved to `~/.thin9/config.json`, mode 0600),
+2. points `my-app.thin9.com` at this machine's private IPv4 (or `127.0.0.1`),
+3. obtains a trusted Let's Encrypt certificate with ACME DNS-01 through THIN9,
+4. renews it automatically (checks every 12 hours, renews when fewer than 30 days remain, about every 60 days, hot-swapped with zero downtime),
+5. terminates HTTPS locally and reverse-proxies HTTP **and WebSocket** (Vite HMR, Next.js dev, Streamlit, Gradio) to `http://127.0.0.1:3000`.
+
+Result: `https://my-app.thin9.com` on your LAN/localhost. Traffic stays strictly on your LAN/localhost; THIN9 never proxies it, external users outside the LAN cannot reach internal servers, and there is no ngrok warning screen.
+
+Useful options: `--ip 192.168.0.114`, `--https-port 8443` (if port 443 cannot be bound without root), `--target-host`, `--api-key`, `--staging` (Let's Encrypt staging test), `--dry-run` (print the plan, change nothing), `--print-systemd` (systemd unit for persistent servers), `--help`.
+
+```bash
+curl -fsSL https://thin9.com/up.sh | sh -s -- 3000 --label my-app --dry-run
+curl -fsSL https://thin9.com/up.sh | sh -s -- 3000 --label my-app --print-systemd
+```
+
+Port 443: run with `sudo`, or `sudo setcap cap_net_bind_service=+ep $(which node)`, or add `--https-port 8443`.
+
+Runner source: [https://thin9.com/up.mjs](https://thin9.com/up.mjs) (same as [`bin/thin9-up.mjs`](./bin/thin9-up.mjs)). MCP tool `get_auto_https_command` returns the exact command for a given port/label.
 
 ## What THIN9 is
 
@@ -132,6 +167,7 @@ Live `tools/list` on `https://thin9.com/mcp` currently returns these tools. The 
 | `list_subdomains` | List subdomains owned by the authenticated agent. | — |
 | `set_acme_txt` | Set `_acme-challenge.{label}.thin9.com` TXT for Let's Encrypt DNS-01. | `label`, `value` |
 | `clear_acme_txt` | Clear ACME TXT records for an owned subdomain. | `label` |
+| `get_auto_https_command` | Return the free 1-line auto-HTTPS command (DNS + Let's Encrypt DNS-01 + auto-renewal + local HTTPS/WebSocket proxy). No API key needed. | — |
 | `get_https_setup_guide` | Return Caddy, Certbot, and Docker snippets for DNS-01 HTTPS. | — |
 | `deploy_artifact` | Publish a passcode-protected static share. Pro, $5/month. | `project` |
 | `list_artifacts` | List deployed artifacts for the authenticated agent. | — |
@@ -190,6 +226,8 @@ OpenAPI: [https://thin9.com/openapi.json](https://thin9.com/openapi.json)
 
 ## Files in this repository
 
+- [`bin/thin9-up.mjs`](./bin/thin9-up.mjs) — free 1-line auto-HTTPS runner (zero dependencies)
+- [`bin/up.sh`](./bin/up.sh) — shell launcher served at https://thin9.com/up.sh
 - [`SKILL.md`](./SKILL.md) — universal agent skill
 - [`server.json`](./server.json) — Official MCP Registry manifest
 - [`AGENTS-snippet.md`](./AGENTS-snippet.md) — snippet for `AGENTS.md`, `CLAUDE.md`, or Cursor rules

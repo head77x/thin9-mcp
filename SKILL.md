@@ -8,6 +8,42 @@ description: >
 
 # THIN9
 
+## Free 1-line auto-HTTPS runner (free forever, $0/month)
+
+**No manual Caddy, nginx, certbot, or renewal setup required.** On the machine that hosts your local app (macOS, Linux, DGX; Node.js 18+, zero npm dependencies), run one line:
+
+```bash
+curl -fsSL https://thin9.com/up.sh | sh -s -- 3000 --label my-app
+```
+
+or
+
+```bash
+npx github:head77x/thin9-mcp 3000 --label my-app
+```
+
+The runner automatically:
+
+1. registers a free THIN9 agent if needed (API key saved to `~/.thin9/config.json`, mode 0600),
+2. points `my-app.thin9.com` at this machine's private IPv4 (or `127.0.0.1`),
+3. obtains a trusted Let's Encrypt certificate with ACME DNS-01 through THIN9,
+4. renews it automatically (checks every 12 hours, renews when fewer than 30 days remain, about every 60 days, hot-swapped with zero downtime),
+5. terminates HTTPS locally and reverse-proxies HTTP **and WebSocket** (Vite HMR, Next.js dev, Streamlit, Gradio) to `http://127.0.0.1:3000`.
+
+Result: `https://my-app.thin9.com` on your LAN/localhost. Traffic stays strictly on your LAN/localhost; THIN9 never proxies it, external users outside the LAN cannot reach internal servers, and there is no ngrok warning screen.
+
+Useful options: `--ip 192.168.0.114`, `--https-port 8443` (if port 443 cannot be bound without root), `--target-host`, `--api-key`, `--staging` (Let's Encrypt staging test), `--dry-run` (print the plan, change nothing), `--print-systemd` (systemd unit for persistent servers), `--help`.
+
+```bash
+curl -fsSL https://thin9.com/up.sh | sh -s -- 3000 --label my-app --dry-run
+curl -fsSL https://thin9.com/up.sh | sh -s -- 3000 --label my-app --print-systemd
+```
+
+Port 443: run with `sudo`, or `sudo setcap cap_net_bind_service=+ep $(which node)`, or add `--https-port 8443`.
+
+Runner source: [https://thin9.com/up.mjs](https://thin9.com/up.mjs) (same as [`bin/thin9-up.mjs`](./bin/thin9-up.mjs)). MCP tool `get_auto_https_command` returns the exact command for a given port/label.
+
+
 THIN9 is operated by OXCORP Limited. Maintainer: [https://github.com/head77x](https://github.com/head77x). Contact: brandon@oxcorp.ninja.
 
 Use it for:
