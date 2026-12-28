@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.thin9/mcp",
+  "title": "THIN9",
+  "description": "Free ngrok alternative for AI agents: internal IP HTTPS and passcode-protected static shares.",
+  "version": "1.0.0",
+  "websiteUrl": "https://thin9.com",
+  "repository": {
+    "url": "https://github.com/head77x/thin9-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://thin9.com/mcp"
+    }
+  ]
+}
